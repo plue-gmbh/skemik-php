@@ -166,7 +166,8 @@ final class Skemik
   public static function plain(string $html): string
   {
     $inline = 'a|abbr|b|cite|code|del|em|i|ins|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var';
-    $words = preg_replace(['#</?(' . $inline . ')\b[^>]*>#i', '#</?[a-z][^>]*>#i'], ['', ' '], $html);
+    $rest = '(?:[^>"\']|"[^"]*"|\'[^\']*\')*>';
+    $words = preg_replace(['#</?(' . $inline . ')\b' . $rest . '#i', '#</?[a-z]' . $rest . '#i'], ['', ' '], $html);
     return trim(preg_replace('/\s+/', ' ', html_entity_decode($words, ENT_QUOTES, 'UTF-8')));
   }
 
