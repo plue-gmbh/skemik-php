@@ -150,7 +150,7 @@ final class Skemik
 
   public function site(array $site, array $page): array
   {
-    return $page['isPartOf'] ?? $this->versions($site)[$page['inLanguage'] ?? ''] ?? $site;
+    return $page['isPartOf'] ?? $this->versions($site)[$this->language($page)] ?? $site;
   }
 
   public function address(array $site, array $page, array $places = []): string
@@ -159,14 +159,15 @@ final class Skemik
     if ($place === null) {
       return $page['url'] ?? rtrim($this->site($site, $page)['url'], '/') . '/' . basename($page['@id']);
     }
-    $home = $this->versions($site)[$page['inLanguage'] ?? ''] ?? $site;
+    $home = $this->versions($site)[$this->language($page)] ?? $site;
     return rtrim($home['url'], '/') . '/' . (is_string($place) ? $place : $place($page)) . basename($page['@id']);
   }
 
   public static function plain(string $html): string
   {
-    $apart = preg_replace('#<br\b[^>]*>|</(p|li|h[1-6]|blockquote|pre|ul|ol)>#i', '$0 ', $html);
-    return trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($apart), ENT_QUOTES, 'UTF-8')));
+    $inline = 'a|abbr|b|cite|code|del|em|i|ins|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var';
+    $words = preg_replace(['#</?(' . $inline . ')\b[^>]*>#i', '#</?[a-z][^>]*>#i'], ['', ' '], $html);
+    return trim(preg_replace('/\s+/', ' ', html_entity_decode($words, ENT_QUOTES, 'UTF-8')));
   }
 
   public function head(array $site, array $page, array $places = []): string
@@ -191,7 +192,7 @@ final class Skemik
   {
     $sites = $this->versions($site);
     $placed = isset($places[basename(dirname($page['@id']))]);
-    $versions = isset($page['inLanguage']) ? $this->versions($page)
+    $versions = $this->language($page) !== '' ? $this->versions($page)
       : array_fill_keys($placed ? array_keys($sites) : [$site['inLanguage'] ?? ''], $page);
     $standing = array_filter($versions, fn (array $version, $tag): bool => isset($sites[$tag])
       || isset($version['isPartOf']) || $version['@id'] === $page['@id'], ARRAY_FILTER_USE_BOTH);
@@ -316,6 +317,13 @@ final class Skemik
       };
     }
     return $to;
+  }
+
+  /* A work states its own route's language. An event states the one it is held in, and is one in every language. */
+  private function language(array $record): string
+  {
+    $stated = $record['inLanguage'] ?? '';
+    return $stated === basename(dirname($record['@id'], 2)) ? $stated : '';
   }
 
   private function ours(string $address): bool

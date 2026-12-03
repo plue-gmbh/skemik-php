@@ -116,8 +116,10 @@ Each on `$skemik`:
 
 - `plain($article['headline'])` is a text read with `render=html` as its words
   alone on one line, its tags gone and its entities read back, as a `<title>`,
-  an `alt` or an `aria-label` takes it. Paragraphs, lines and list items stand
-  a space apart. It is no HTML any more, so it is escaped where it is printed.
+  an `alt` or an `aria-label` takes it. What a tag sets apart stands a space
+  apart, a paragraph, a line, a list item or a table's cell, and only a mark
+  inside a line, an emphasis or a link, leaves none. A `<` that opens no tag
+  stays. It is no HTML any more, so it is escaped where it is printed.
   It reads no feed, so `Skemik::plain()` is the same where no `Skemik` is
   built.
 
@@ -308,7 +310,10 @@ well be a page whose `text` is typed whole.
   `/website`. Any collection may be named. `head()` and `address()` take
   `$places` for such a page. A record that is one in every language, a service
   or a person, has its page under each language's site, and `head()` lists
-  them as it lists a page's versions.
+  them as it lists a page's versions. An event is one in every language too,
+  whatever language it says it is held in. Only a work states its own route's
+  language as `inLanguage`, `de-DE` under `/feed/de-DE`, and the class takes
+  any other for a field like the rest.
 
   A place may be a function of the record in the path's stead, so a record
   stands under the page of another. This one puts a client's site under the
