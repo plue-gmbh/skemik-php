@@ -163,18 +163,19 @@ final class Skemik
     return rtrim($home['url'], '/') . '/' . (is_string($place) ? $place : $place($page)) . basename($page['@id']);
   }
 
-  public function plain(string $html): string
+  public static function plain(string $html): string
   {
-    return html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+    $apart = preg_replace('#<br\b[^>]*>|</(p|li|h[1-6]|blockquote|pre|ul|ol)>#i', '$0 ', $html);
+    return trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($apart), ENT_QUOTES, 'UTF-8')));
   }
 
   public function head(array $site, array $page, array $places = []): string
   {
     $address = $this->address($site, $page, $places);
     $title = $address === $site['url'] ? $page['name'] : $page['name'] . ' – ' . $site['name'];
-    $lines = ['<title>' . htmlspecialchars($title) . '</title>',
+    $lines = ['<title>' . htmlspecialchars(self::plain($title)) . '</title>',
       '<meta name="description" content="'
-        . htmlspecialchars($page['description'] ?? $site['description'] ?? '') . '">',
+        . htmlspecialchars(self::plain($page['description'] ?? $site['description'] ?? '')) . '">',
       '<link rel="canonical" href="' . htmlspecialchars($address) . '">'];
     $languages = $this->languages($site, $page, $places);
     $english = preg_grep('/^en/', array_keys($languages));
@@ -227,8 +228,10 @@ final class Skemik
 
   public function sitemap(array $site, array $places = []): string
   {
+    $here = fn (string $address): bool
+      => parse_url($address, PHP_URL_HOST) === parse_url($site['url'], PHP_URL_HOST);
     $addresses = [];
-    foreach ($this->versions($site) as $version) {
+    foreach (array_filter($this->versions($site), fn (array $version): bool => $here($version['url'])) as $version) {
       $pages = array_filter($this->every(dirname($version['@id'], 2) . '/web-pages'), fn (array $page): bool
         => $this->site($version, $page)['@id'] === $version['@id']
           && ($page['url'] ?? $version['url']) === $version['url']);
@@ -243,7 +246,7 @@ final class Skemik
       }
     }
     $listed = array_map(fn (string $address): string => '<url><loc>' . htmlspecialchars($address, ENT_XML1)
-      . '</loc></url>', array_unique(array_filter($addresses)));
+      . '</loc></url>', array_unique(array_filter($addresses, $here)));
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
       . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n" . implode("\n", $listed) . "\n</urlset>\n";
   }

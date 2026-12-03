@@ -77,7 +77,10 @@ Each on `$skemik`:
 - `new Skemik('https://example.com/feed/de-DE', expiry: 300)` asks the feed
   whether it has changed once in five minutes, where the class asks once a
   minute: the sixth argument, in seconds. Until it asks again, a page is read
-  from the copies as they stand.
+  from the copies as they stand. The answer is the install's and is kept once
+  in the folder of copies, whatever route or key a `Skemik` reads with. So
+  every `Skemik` that reads one install is built with the same `expiry`, since
+  the shortest among them is the one that holds.
 
 - `members($list)` is a list's records, none where the list was not read, and
   `target($edge, 'memberOf')` what an edge points at. They are the two lines of
@@ -112,17 +115,18 @@ Each on `$skemik`:
   names an edge as a document names it: `'/people?worksFor=' . named($id)`.
 
 - `plain($article['headline'])` is a text read with `render=html` as its words
-  alone, its tags gone and its entities read back, as a `<title>`, an `alt` or
-  an `aria-label` takes it. It is no HTML any more, so it is escaped where it
-  is printed.
+  alone on one line, its tags gone and its entities read back, as a `<title>`,
+  an `alt` or an `aria-label` takes it. Paragraphs, lines and list items stand
+  a space apart. It is no HTML any more, so it is escaped where it is printed.
+  It reads no feed, so `Skemik::plain()` is the same where no `Skemik` is
+  built.
 
 - `head($site, $page)` is a page's title, description, canonical address and
-  other languages, as the lines of its `<head>`. It escapes what it prints, so
-  it takes the site and the page as stored, read without `render=html`. A name
-  or a description as stored may hold Markdown's marks, and `head()` prints
-  them as typed. So the page hands it its name and description through
-  `plain()`, from its rendered read, and the site's alike:
-  `head($site, ['name' => plain($rendered['name'])] + $page)`.
+  other languages, as the lines of its `<head>`. It takes the site and the
+  page as read with `render=html`, the read the page's body is printed from,
+  and puts each name and description through `plain()` before it escapes
+  them. A record as stored is taken too, but a mark of its Markdown is then
+  printed as typed, and a `<b>` typed in a name is lost as a tag.
   `head($site, $article, $places)` is the same for a record's own page.
   `languages($site, $page, $places)` is the page's address in each of its
   languages, its own among them, as a language switcher lists them. A switcher
@@ -139,8 +143,8 @@ Each on `$skemik`:
   none stands there. It is `address()` asked the other way round.
 
 - `sitemap($site, $places)` is the site's `sitemap.xml`: every page in every
-  language at its address, and every record of the collections `$places` names
-  at its own page.
+  language on the site's host at its address, and every record of the
+  collections `$places` names at its own page.
 
 - `local($document, $site, $places)` turns every link in a rendered document
   onto the site, and `destinations($addresses, $site, $places)` says where each
@@ -338,9 +342,14 @@ well be a page whose `text` is typed whole.
   visitor never lands in the feed.
 
 - **The sitemap** is `sitemap()`'s. It lists every page of the site in every
-  language the site stands in, at the address `address()` says. A page that
+  language the site stands in on the host of the site it is given, at the
+  address `address()` says. A language on a host of its own has its sitemap
+  there, built with that language's site, since a search engine takes a
+  sitemap's word only for the host that serves it. A page that
   states an address other than its site's, as a page shown for an address
-  nothing holds may, is left out. A record of a collection `$places` names is
+  nothing holds may, is left out. So give the not-found page a `url` of its
+  own, as `https://www.example.com/404`: without one it is a page like any
+  other, and the sitemap lists it. A record of a collection `$places` names is
   listed at its own page under each language's site, a service as much as an
   article, unless a page is about it, which then stands in its place.
 
