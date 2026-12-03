@@ -163,6 +163,11 @@ final class Skemik
     return rtrim($home['url'], '/') . '/' . (is_string($place) ? $place : $place($page)) . basename($page['@id']);
   }
 
+  public function plain(string $html): string
+  {
+    return html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+  }
+
   public function head(array $site, array $page, array $places = []): string
   {
     $address = $this->address($site, $page, $places);

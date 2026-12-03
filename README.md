@@ -111,9 +111,18 @@ Each on `$skemik`:
 - `named($address)` cuts an address to its collection and slug, since a filter
   names an edge as a document names it: `'/people?worksFor=' . named($id)`.
 
+- `plain($article['headline'])` is a text read with `render=html` as its words
+  alone, its tags gone and its entities read back, as a `<title>`, an `alt` or
+  an `aria-label` takes it. It is no HTML any more, so it is escaped where it
+  is printed.
+
 - `head($site, $page)` is a page's title, description, canonical address and
   other languages, as the lines of its `<head>`. It escapes what it prints, so
-  it takes the site and the page as stored, read without `render=html`.
+  it takes the site and the page as stored, read without `render=html`. A name
+  or a description as stored may hold Markdown's marks, and `head()` prints
+  them as typed. So the page hands it its name and description through
+  `plain()`, from its rendered read, and the site's alike:
+  `head($site, ['name' => plain($rendered['name'])] + $page)`.
   `head($site, $article, $places)` is the same for a record's own page.
   `languages($site, $page, $places)` is the page's address in each of its
   languages, its own among them, as a language switcher lists them. A switcher
