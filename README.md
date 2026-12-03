@@ -74,6 +74,11 @@ Each on `$skemik`:
   copies in another folder than `cache/` beside the class, which PHP must be
   able to write.
 
+- `new Skemik('https://example.com/feed/de-DE', expiry: 300)` asks the feed
+  whether it has changed once in five minutes, where the class asks once a
+  minute: the sixth argument, in seconds. Until it asks again, a page is read
+  from the copies as they stand.
+
 - `members($list)` is a list's records, none where the list was not read, and
   `target($edge, 'memberOf')` what an edge points at. They are the two lines of
   consumer contract from Skemik's
@@ -141,7 +146,8 @@ website*'s. A site that only lists its articles needs none of them.
 
 A copy is kept while the install's `dateModified`
 stands. `changed()` asks `/feed` for the date at most once a minute, so an
-install nobody writes to is read from its copies for days. Once the date has
+install nobody writes to is read from its copies for days. `expiry` names
+another time than that minute, and no other time below. Once the date has
 moved, a copy is revalidated by its `ETag`. It counts as current only when
 answered more than a minute after the move was seen, since a cache in between
 may hold what came before for that minute, and a write in the same second moves

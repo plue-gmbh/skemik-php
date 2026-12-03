@@ -22,7 +22,8 @@ final class Skemik
       'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/mpeg' => 'mpeg', 'video/ogg' => 'ogv',
       'audio/mpeg' => 'mp3', 'audio/ogg' => 'ogg', 'audio/mp4' => 'm4a', 'audio/wav' => 'wav',
       'font/woff2' => 'woff2', 'font/woff' => 'woff', 'font/ttf' => 'ttf', 'font/otf' => 'otf',
-      'application/pdf' => 'pdf', 'application/zip' => 'zip']
+      'application/pdf' => 'pdf', 'application/zip' => 'zip'],
+    private int $expiry = 60
   ) {
     is_dir($cache) || mkdir($cache);
     is_dir($media) || mkdir($media);
@@ -446,7 +447,7 @@ final class Skemik
   {
     $file = $this->cache . '/' . md5($this->root()) . '.date';
     [$date, $since] = is_file($file) ? explode("\n", (string) file_get_contents($file)) + ['', '0'] : ['', '0'];
-    if (!is_file($file) || filemtime($file) <= time() - 60) {
+    if (!is_file($file) || filemtime($file) <= time() - $this->expiry) {
       file_put_contents($file, $date . "\n" . $since);
       $curl = $this->fetching($this->root(), $file, ['Accept: application/ld+json']);
       $seen = json_decode((string) curl_exec($curl), true)['dateModified'] ?? $date;
