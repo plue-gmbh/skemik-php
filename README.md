@@ -311,9 +311,12 @@ well be a page whose `text` is typed whole.
   `$places` for such a page. A record that is one in every language, a service
   or a person, has its page under each language's site, and `head()` lists
   them as it lists a page's versions. An event is one in every language too,
-  whatever language it says it is held in. Only a work states its own route's
-  language as `inLanguage`, `de-DE` under `/feed/de-DE`, and the class takes
-  any other for a field like the rest.
+  whatever language it says it is held in. The class takes a record for a work
+  where its `inLanguage` is its own route's language, `de-DE` under
+  `/feed/de-DE`, and any other `inLanguage` for a field like the rest. So an
+  event held in `de` reads as a work on a route named `de` alone, and
+  `head()` lists no other language for its page there. A route named with
+  its region, `de-DE`, keeps the two apart.
 
   A place may be a function of the record in the path's stead, so a record
   stands under the page of another. This one puts a client's site under the
