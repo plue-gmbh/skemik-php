@@ -348,7 +348,8 @@ well be a page whose `text` is typed whole.
 
 - **The sitemap** is `sitemap()`'s. It lists every page of the site in every
   language the site stands in on the host of the site it is given, at the
-  address `address()` says. A language on a host of its own has its sitemap
+  address `address()` says, each language's home page first. A language on a
+  host of its own has its sitemap
   there, built with that language's site, since a search engine takes a
   sitemap's word only for the host that serves it. A page that
   states an address other than its site's, as a page shown for an address

@@ -237,6 +237,7 @@ final class Skemik
       $pages = array_filter($this->every(dirname($version['@id'], 2) . '/web-pages'), fn (array $page): bool
         => $this->site($version, $page)['@id'] === $version['@id']
           && ($page['url'] ?? $version['url']) === $version['url']);
+      usort($pages, fn (array $one, array $other): int => isset($other['url']) <=> isset($one['url']));
       $about = array_column(array_column($pages, 'mainEntity'), '@id');
       foreach ($pages as $page) {
         $addresses[] = $this->address($version, $page);
